@@ -1,0 +1,79 @@
+name: Android (arm64)
+
+# The machine this fork develops on has a 4 GB memory limit and cannot compile
+# the 0.4 core crate at all; the APK is built here on a 16 GB runner instead.
+
+on:
+  push:
+    branches: [verazip, merge-0.4.1, verazip-0.4.5]
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Rust (aarch64-linux-android)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk
+
+      - name: Install Android SDK packages
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "ndk;28.2.13676358" "platforms;android-36" "build-tools;36.1.0"
+
+      - name: Build native libraries
+        working-directory: .
+        env:
+          ANDROID_NDK_HOME: /usr/local/lib/android/sdk/ndk/28.2.13676358
+          CARGO_PROFILE_FAST_OPT_LEVEL: 1
+          CARGO_PROFILE_FAST_INCREMENTAL: false
+        run: |
+          # Two libraries: the engine, and the map-picture helper that draws
+          # the previews in a process of its own (0.4.5's layout).
+          cargo ndk -t arm64-v8a --platform 26 \
+            -o android/vera-activity/src/main/jniLibs build --profile fast \
+            -p vera20k-android --no-default-features --locked
+          cargo ndk -t arm64-v8a --platform 26 \
+            -o android/vera-activity/src/main/jniLibs build --profile fast \
+            -p vera20k-mappic --locked
+
+      - name: Ensure committed debug keystore
+        run: |
+          mkdir -p .android
+          # Committed on purpose: one certificate across every run, so a new APK
+          # installs over the previous one instead of demanding an uninstall
+          # (which would also wipe the imported game files).
+          if [ ! -f .android/debug.keystore ]; then
+            keytool -genkeypair -v -keystore .android/debug.keystore \
+              -alias androiddebugkey -storepass android -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VeraZip-arm64-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
