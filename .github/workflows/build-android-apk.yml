@@ -2,6 +2,11 @@ name: VeraZip ARM64 APK
 
 on:
   workflow_dispatch:
+  # VeraZip builds on every push to its branches: the native side cannot be
+  # built on the 4 GB machine this fork is developed on, so CI is the only
+  # place an APK comes from.
+  push:
+    branches: [verazip, merge-0.4.1, verazip-0.4.5]
   pull_request:
     paths:
       - '.github/workflows/build-android-apk.yml'
