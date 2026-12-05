@@ -117,7 +117,10 @@ tools/vendor-eval/
 # generated, none committed.
 /android/.gradle/
 /android/.kotlin/
-/android/.android/
+/android/.android/*
+# The one committed file there: the fixed debug key that lets a new APK
+# overwrite the previous one instead of forcing an uninstall.
+!/android/.android/debug.keystore
 /android/local.properties
 /android/**/build/
 /android/vera-activity/src/main/jniLibs/

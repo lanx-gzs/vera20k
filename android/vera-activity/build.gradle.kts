@@ -16,6 +16,11 @@ kotlin {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    // 7z: most community sites ship solid 7z archives and java.util.zip reads
+    // ZIP only. Commons Compress is pure Java, so no second .so per ABI, and XZ
+    // is the LZMA/LZMA2 codec it calls for 7z's usual methods.
+    implementation("org.apache.commons:commons-compress:1.27.1")
+    implementation("org.tukaani:xz:1.10")
     // The GameActivity base class the app's activity extends. The version must
     // match the GameActivity glue `android-activity` 0.6 compiles in
     // (GAMEACTIVITY_PACKED_VERSION 2.0.2); a mismatch fails at class load or at

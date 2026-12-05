@@ -1,4 +1,4 @@
-name: Android ARM64 APK
+name: VeraZip ARM64 APK
 
 on:
   workflow_dispatch:
@@ -49,13 +49,18 @@ jobs:
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --version 4.1.2 --locked
 
-      - name: Generate debug keystore
+      - name: Ensure the committed debug keystore
         run: |
+          # One fixed key, committed, so every build overwrites the previous
+          # install. A fresh key per run would force an uninstall, which also
+          # deletes the imported game files. Generated only if missing.
           mkdir -p android/.android
-          keytool -genkeypair -keystore android/.android/debug.keystore \
-            -storepass android -alias androiddebugkey -keypass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+          if [ ! -f android/.android/debug.keystore ]; then
+            keytool -genkeypair -keystore android/.android/debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
 
       - name: Build native libraries
         env:
@@ -80,11 +85,11 @@ jobs:
           "$build_tools/zipalign" -c -P 16 4 "$apk"
           unzip -tq "$apk" lib/arm64-v8a/libvera20k_android.so \
             lib/arm64-v8a/libvera20k_mappic.so
-          mv "$apk" vera20k-android-arm64-debug.apk
+          mv "$apk" VeraZip-arm64-debug.apk
 
       - name: Upload test APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: vera20k-android-arm64-debug.apk
+          path: VeraZip-arm64-debug.apk
           archive: false
           if-no-files-found: error

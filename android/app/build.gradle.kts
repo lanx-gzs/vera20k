@@ -20,7 +20,7 @@ val veraVersionName: String = rootProject.file("../Cargo.toml")
     .first { it.trimStart().startsWith("version = ") }
     .substringAfter('"')
     .substringBefore('"')
-val veraVersionCode = 207
+val veraVersionCode = 213
 
 android {
     // Not org.vera20k: the library owns that namespace (and its R class).
@@ -33,7 +33,7 @@ android {
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "org.vera20k"
+        applicationId = "org.verazip"
         minSdk = 26
         targetSdk = 36
         versionCode = veraVersionCode
@@ -43,13 +43,13 @@ android {
         // build; x86_64 exists for the emulator. armeabi-v7a is deliberately
         // absent — 32-bit address space cannot hold a 20k-unit game.
         ndk {
-            abiFilters += listOf("arm64-v8a", "x86_64")
+            abiFilters += listOf("arm64-v8a")
         }
 
         // The stand-alone APK is one process: the game activity runs in the
         // application's own process (its name is the application id). A launcher
         // that embeds :vera-activity sets ":game" here instead.
-        manifestPlaceholders["veraGameProcess"] = "org.vera20k"
+        manifestPlaceholders["veraGameProcess"] = ":game"
     }
 
     // The debug keystore AGP generates lives in the checkout, not in

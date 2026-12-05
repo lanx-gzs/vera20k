@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- VeraZip's own window: black underneath, so a failed surface shows black
+         rather than a white flash, and our colour while the first frame loads. -->
+    <style name="Theme.VeraZip" parent="android:Theme.Black.NoTitleBar.Fullscreen">
+        <item name="android:windowBackground">@drawable/verazip_splash_background</item>
+    </style>
+</resources>

@@ -996,6 +996,19 @@ fn register_folder_picker_native() -> bool {
                 fn_ptr: Java_org_vera20k_VeraActivity_nativeOnLanNetworkChanged
                     as *mut std::ffi::c_void,
             },
+            // VeraZip's chip strip: the only held modifier a phone has.
+            jni::NativeMethod {
+                name: "nativeModifierMask".into(),
+                sig: "()I".into(),
+                fn_ptr: Java_org_vera20k_VeraActivity_nativeModifierMask
+                    as *mut std::ffi::c_void,
+            },
+            jni::NativeMethod {
+                name: "nativeSetModifier".into(),
+                sig: "(Ljava/lang/String;Z)Z".into(),
+                fn_ptr: Java_org_vera20k_VeraActivity_nativeSetModifier
+                    as *mut std::ffi::c_void,
+            },
         ];
         let registered = env.register_native_methods(class, &methods).is_ok();
         if !registered {
@@ -1341,5 +1354,38 @@ pub unsafe extern "C" fn __wrap_pthread_create(
             log::info!("android: thread stack {requested} -> {wanted} bytes");
         }
         __real_pthread_create(thread, attr_ptr, start_routine, arg)
+    }
+}
+
+
+/// The sticky modifiers the engine is holding, for VeraZip's chip strip.
+///
+/// Bits must match `sticky_modifiers.rs`: CTRL = 1, SHIFT = 2, ALT = 4.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_vera20k_VeraActivity_nativeModifierMask(
+    _env: jni::JNIEnv,
+    _activity: jni::objects::JObject,
+) -> jni::sys::jint {
+    jni::sys::jint::from(vera20k::sticky_modifier_mask())
+}
+
+/// Set or clear one chip. True when the chip is now lit.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_org_vera20k_VeraActivity_nativeSetModifier(
+    mut env: jni::JNIEnv,
+    _activity: jni::objects::JObject,
+    name: jni::objects::JString,
+    down: jni::sys::jboolean,
+) -> jni::sys::jboolean {
+    let text: String = match env.get_string(&name) {
+        Ok(value) => value.into(),
+        Err(_) => {
+            let _ = env.exception_clear();
+            return jni::sys::JNI_FALSE;
+        }
+    };
+    match vera20k::set_sticky_modifier(&text, down != 0) {
+        Some(lit) => jni::sys::jboolean::from(lit),
+        None => jni::sys::JNI_FALSE,
     }
 }

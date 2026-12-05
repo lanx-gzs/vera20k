@@ -1,55 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Everything else (permissions, VeraActivity, the map-picture service, the
-         file provider) comes from the :vera-activity library's manifest. -->
+    <!-- Permissions, VeraActivity, the map-picture service and the file provider
+         come from the :vera-activity library's manifest. Only VeraZip's own
+         screens are declared here, and only the inspector is exported. -->
     <application
-        android:label="VERA20K"
-        android:icon="@mipmap/ic_launcher_vera"
-        android:roundIcon="@mipmap/ic_launcher_vera"
+        android:label="VeraZip"
+        android:icon="@mipmap/ic_launcher_verazip"
+        android:roundIcon="@mipmap/ic_launcher_verazip_round"
         android:hasCode="true"
         android:largeHeap="true"
         android:extractNativeLibs="false"
         android:enableOnBackInvokedCallback="true"
         android:allowBackup="false"
-        android:theme="@style/Theme.Vera20k">
+        android:theme="@style/Theme.VeraZip">
 
-        <!-- Two launcher entries, one enabled at a time. A launcher icon is a
-             resource compiled into the package, so the VERA Icon box cannot
-             change it directly: `VeraActivity.applyAppIcon` enables the chosen
-             alias and disables the other through PackageManager. VERA's is
-             enabled here because `[VERA] VeraIcon` is on by default on Android.
-             The activity itself carries no LAUNCHER filter, or the app would
-             show twice. -->
-        <activity-alias
-            android:name="org.vera20k.LauncherRetail"
-            android:targetActivity="org.vera20k.VeraActivity"
+        <!-- The entry point: the file browser and the button that starts the
+             engine. No launcher aliases: the engine's own icon switch finds
+             none and does nothing, which is what we want here. -->
+        <activity
+            android:name="org.vera20k.LauncherActivity"
             android:exported="true"
-            android:enabled="false"
-            android:icon="@mipmap/ic_launcher_retail"
-            android:roundIcon="@mipmap/ic_launcher_retail"
-            android:theme="@style/Theme.Vera20k.RetailSplash"
-            android:label="VERA20K">
+            android:label="VeraZip"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|uiMode|fontScale|locale|layoutDirection">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity-alias>
+        </activity>
 
-        <activity-alias
-            android:name="org.vera20k.LauncherVera"
-            android:targetActivity="org.vera20k.VeraActivity"
-            android:exported="true"
-            android:enabled="true"
-            android:icon="@mipmap/ic_launcher_vera"
-            android:roundIcon="@mipmap/ic_launcher_vera"
-            android:theme="@style/Theme.Vera20k.VeraSplash"
-            android:label="VERA20K">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+        <!-- VeraZip's own screens. None takes a URI from another app. -->
+        <activity
+            android:name="org.vera20k.TextViewerActivity"
+            android:exported="false"
+            android:label="文本查看器"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|uiMode|fontScale|locale|layoutDirection" />
+
+        <activity
+            android:name="org.vera20k.ImageViewerActivity"
+            android:exported="false"
+            android:label="图片查看器"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|uiMode|fontScale|locale|layoutDirection" />
+
+        <activity
+            android:name="org.vera20k.MixActivity"
+            android:exported="false"
+            android:label="MIX 归档"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|uiMode|fontScale|locale|layoutDirection" />
+
+        <activity
+            android:name="org.vera20k.SettingsActivity"
+            android:exported="false"
+            android:label="设置"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|uiMode|fontScale|locale|layoutDirection" />
+
+        <activity
+            android:name="org.vera20k.CampaignActivity"
+            android:exported="false"
+            android:label="战役"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|uiMode|fontScale|locale|layoutDirection" />
+
+        <activity
+            android:name="org.vera20k.MapActivity"
+            android:exported="false"
+            android:label="地图"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|density|uiMode|fontScale|locale|layoutDirection" />
     </application>
 
 </manifest>

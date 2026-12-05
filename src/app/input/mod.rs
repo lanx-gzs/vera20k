@@ -13,6 +13,8 @@ pub(crate) mod smart_command;
 pub(crate) mod build_repeat;
 pub(crate) mod camera;
 pub(crate) mod chat;
+/// Ctrl / Shift / Alt held from the on-screen chips (Android only).
+pub(crate) mod sticky_modifiers;
 pub(crate) mod commands;
 pub(crate) mod coop_score;
 pub(crate) mod context_order;

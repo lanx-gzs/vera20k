@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 draws its own splash window before the first frame and
+         ignores windowBackground for it: name the icon and the colour here. -->
+    <style name="Theme.VeraZip" parent="android:Theme.Black.NoTitleBar.Fullscreen">
+        <item name="android:windowBackground">@drawable/verazip_splash_background</item>
+        <item name="android:windowSplashScreenBackground">@color/verazip_splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_verazip_round</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
+    </style>
+</resources>

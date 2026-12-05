@@ -87,3 +87,20 @@ mod browser_lifecycle;
 #[cfg(all(feature = "wasm", any(test, all(target_arch = "wasm32", target_os = "unknown"))))]
 #[path = "web/ime_protocol.rs"]
 mod browser_ime;
+
+/// Set or clear one on-screen modifier chip (Ctrl, Shift, Alt).
+///
+/// Android has no physical modifier key on a phone, so the chip strip is the
+/// only way to hold one. The flags are merged into every modifier set the
+/// input layer derives, which makes a chip behave like a held key until it is
+/// tapped again. `None` when the name is not one of ours.
+#[cfg(target_os = "android")]
+pub fn set_sticky_modifier(name: &str, down: bool) -> Option<bool> {
+    crate::app::input::sticky_modifiers::set(name, down)
+}
+
+/// Which chips are lit, so the strip can redraw after the activity resumes.
+#[cfg(target_os = "android")]
+pub fn sticky_modifier_mask() -> u8 {
+    crate::app::input::sticky_modifiers::mask()
+}

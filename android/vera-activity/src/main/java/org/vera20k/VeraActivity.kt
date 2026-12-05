@@ -164,6 +164,7 @@ class VeraActivity : GameActivity() {
             EditorInfo.IME_FLAG_NO_FULLSCREEN,
         )
         super.onCreate(savedInstanceState)
+        installVerazipChips()
         // BACK always goes to the game: a match takes it as the Escape key (the
         // pause menu's key), a shell page as its own Back, and a score page as
         // its Continue. The activity never finishes the task on BACK; the
@@ -647,6 +648,22 @@ class VeraActivity : GameActivity() {
         externalHud?.setForeground(true)
         stylusInput.register()
         gestureHandler.post(gesturePoll)
+        // VeraZip: the Ctrl / Shift / Alt strip, lit by the engine's own flags.
+        runCatching { VerazipChips.show() }
+    }
+
+    /** The sticky modifiers the engine holds, for VeraZip's chip strip. */
+    private external fun nativeModifierMask(): Int
+
+    private external fun nativeSetModifier(name: String, down: Boolean): Boolean
+
+    /** Installs the strip once; it survives pause/resume with its position. */
+    private fun installVerazipChips() {
+        VerazipChips.install(
+            this,
+            mask = { runCatching { nativeModifierMask() }.getOrDefault(0) },
+            set = { name, down -> runCatching { nativeSetModifier(name, down) }.getOrDefault(false) },
+        )
     }
 
     /**
@@ -707,6 +724,7 @@ class VeraActivity : GameActivity() {
     }
 
     override fun onPause() {
+        runCatching { VerazipChips.hide() }
         touchHudForeground = false
         touchHud?.setForeground(false)
         externalHud?.setForeground(false)

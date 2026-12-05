@@ -685,6 +685,11 @@ impl HeldModifierKeys {
     }
 
     /// The modifier set the held keys produce: a side-agnostic bit per modifier.
+    ///
+    /// On Android the on-screen chips are the only held modifier a phone has,
+    /// so their flags are merged in here — the one place both modifier views
+    /// are derived from. A chip that is switched off leaves no bit behind,
+    /// because the set is rebuilt from scratch on every edge.
     pub(crate) fn state(self) -> ModifiersState {
         let mut state = ModifiersState::empty();
         state.set(
@@ -699,6 +704,8 @@ impl HeldModifierKeys {
             ModifiersState::ALT,
             self.bits & (Self::LALT | Self::RALT) != 0,
         );
+        #[cfg(target_os = "android")]
+        crate::app::input::sticky_modifiers::merge(&mut state);
         state
     }
 }
